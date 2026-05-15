@@ -16,6 +16,20 @@ class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
   static const int _maxRetries = 3;
   Duration _lastKnownPosition = Duration.zero;
 
+  // ლოკალური ცვლადები pub.dev-ის rxdart ერორების თავიდან ასაცილებლად
+  MediaItem? _currentItem;
+  PlaybackState _currentState = PlaybackState();
+
+  void _updateMediaItem(MediaItem item) {
+    _currentItem = item;
+    mediaItem.add(item);
+  }
+
+  void _updatePlaybackState(PlaybackState state) {
+    _currentState = state;
+    playbackState.add(state);
+  }
+
   KdYoutubeAudioHandler({this.corsProxyUrl}) {
     _player.playbackEventStream.listen(_broadcastState);
 
@@ -24,9 +38,8 @@ class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
     });
 
     _player.durationStream.listen((duration) {
-      final currentItem = mediaItem.value;
-      if (duration != null && currentItem != null) {
-        mediaItem.add(currentItem.copyWith(duration: duration));
+      if (duration != null && _currentItem != null) {
+        _updateMediaItem(_currentItem!.copyWith(duration: duration));
       }
     });
 
@@ -40,8 +53,8 @@ class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   void _broadcastState(PlaybackEvent event) {
-    playbackState.add(
-      playbackState.value.copyWith(
+    _updatePlaybackState(
+      _currentState.copyWith(
         controls: [
           MediaControl.skipToPrevious,
           if (_player.playing) MediaControl.pause else MediaControl.play,
@@ -70,7 +83,7 @@ class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   Future<void> _handleStreamRetry() async {
-    if (_retryCount >= _maxRetries || mediaItem.value == null) {
+    if (_retryCount >= _maxRetries || _currentItem == null) {
       _retryCount = 0;
       return;
     }
@@ -78,12 +91,12 @@ class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
     final savedPosition = _lastKnownPosition;
     await Future.delayed(Duration(milliseconds: 500 * _retryCount));
 
-    final currentItem = mediaItem.value!;
+    final item = _currentItem!;
     await playFromYoutube(
-      videoId: currentItem.id,
-      title: currentItem.title,
-      artist: currentItem.artist ?? 'Unknown',
-      artUri: currentItem.artUri?.toString(),
+      videoId: item.id,
+      title: item.title,
+      artist: item.artist ?? 'Unknown',
+      artUri: item.artUri?.toString(),
       resumeFrom: savedPosition,
     );
   }
@@ -103,10 +116,8 @@ class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
     try {
       _retryCount = 0;
 
-      playbackState.add(
-        playbackState.value.copyWith(
-          processingState: AudioProcessingState.buffering,
-        ),
+      _updatePlaybackState(
+        _currentState.copyWith(processingState: AudioProcessingState.buffering),
       );
 
       // Local variables for final metadata
@@ -162,7 +173,7 @@ class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
         tag: item,
       );
 
-      mediaItem.add(item);
+      _updateMediaItem(item);
       _lastKnownPosition = Duration.zero;
 
       await _player.setAudioSource(audioSource);
