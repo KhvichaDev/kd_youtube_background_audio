@@ -1,3 +1,7 @@
+## 0.0.6
+
+* Fix: Tightened dependency constraints to pass pub.dev downgrade analysis.
+
 ## 0.0.5
 
 * Fix: Resolved static analysis compilation error in `example` application.
