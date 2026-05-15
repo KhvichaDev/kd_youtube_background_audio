@@ -82,16 +82,31 @@ void main() async {
 ```
 
 ### 2. Play from YouTube
-Extract and play audio directly using a YouTube Video ID:
+Extract and play audio directly using a YouTube Video ID. Title and artist are now optional and will be auto-fetched if not provided!
 
 ```dart
+// Basic usage (Auto-fetches title, artist, and thumbnail)
+await audioHandler.playFromYoutube(videoId: 'dQw4w9WgXcQ');
+
+// Custom metadata usage
 await audioHandler.playFromYoutube(
   videoId: 'dQw4w9WgXcQ',
-  title: 'Never Gonna Give You Up',
-  artist: 'Rick Astley',
-  artUri: Uri.parse('https://example.com/thumb.jpg'),
-  useMuxed: true, // Recommended for maximum stability
+  title: 'Custom Title',
+  artist: 'Custom Artist',
+  useMuxed: true, 
 );
+```
+
+### 3. Extract Metadata
+You can also fetch video metadata directly without playing it:
+
+```dart
+final metadata = await KdYoutubeExtractor.getMetadata('dQw4w9WgXcQ');
+
+print('Title: ${metadata.title}');
+print('Author: ${metadata.author}');
+print('Duration: ${metadata.duration}');
+print('Thumbnail: ${metadata.thumbnailUrl}');
 ```
 
 ## 🤝 Contributing
@@ -104,4 +119,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👨‍💻 Maintainer
 
-Developed with ❤️ by **[KhvichaDev]**.
+Developed with ❤️ by **[KhvichaDev]**.
+

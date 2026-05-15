@@ -1,3 +1,8 @@
+## 0.0.3
+
+* Feature: Added `getMetadata` method in `KdYoutubeExtractor` to fetch video title, author, duration, and thumbnail seamlessly.
+* Feature: Introduced `KdVideoMetadata` class for structured data handling.
+
 ## 0.0.2
 
 * Fixed pub.dev scoring issues.

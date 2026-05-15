@@ -88,10 +88,12 @@ class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   /// Initiates playback of a YouTube video as background audio.
+  /// If [title] or [artist] are not provided, they will be automatically
+  /// fetched from YouTube.
   Future<void> playFromYoutube({
     required String videoId,
-    required String title,
-    required String artist,
+    String? title,
+    String? artist,
     String? artUri,
     String? cookies,
     bool useMuxed = true,
@@ -105,6 +107,20 @@ class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
           processingState: AudioProcessingState.buffering,
         ),
       );
+
+      // Auto-fetch metadata if title or artist is missing
+      if (title == null || artist == null || artUri == null) {
+        try {
+          final metadata = await KdYoutubeExtractor.getMetadata(videoId);
+          title ??= metadata.title;
+          artist ??= metadata.author;
+          artUri ??= metadata.thumbnailUrl;
+        } catch (e) {
+          debugPrint('Metadata fetch failed, using fallbacks: $e');
+          title ??= 'YouTube Audio';
+          artist ??= 'Unknown Artist';
+        }
+      }
 
       await _player.pause();
       await _player.seek(Duration.zero);
