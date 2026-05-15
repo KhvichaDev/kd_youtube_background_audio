@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
+import 'kd_youtube_extractor.dart';
 
 /// An audio handler for audio_service that perfectly plays YouTube videos in the background.
 class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
@@ -108,17 +109,20 @@ class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
         ),
       );
 
+      // Local variables for final metadata
+      String finalTitle = title ?? 'YouTube Audio';
+      String finalArtist = artist ?? 'Unknown Artist';
+      String? finalArtUri = artUri;
+
       // Auto-fetch metadata if title or artist is missing
       if (title == null || artist == null || artUri == null) {
         try {
           final metadata = await KdYoutubeExtractor.getMetadata(videoId);
-          title ??= metadata.title;
-          artist ??= metadata.author;
-          artUri ??= metadata.thumbnailUrl;
+          if (title == null) finalTitle = metadata.title;
+          if (artist == null) finalArtist = metadata.author;
+          if (artUri == null) finalArtUri = metadata.thumbnailUrl;
         } catch (e) {
-          debugPrint('Metadata fetch failed, using fallbacks: $e');
-          title ??= 'YouTube Audio';
-          artist ??= 'Unknown Artist';
+          debugPrint('KdYoutubeAudioHandler Metadata Fetch Error: $e');
         }
       }
 
@@ -147,9 +151,9 @@ class KdYoutubeAudioHandler extends BaseAudioHandler with SeekHandler {
       final item = MediaItem(
         id: videoId,
         album: "YouTube Audio",
-        title: title,
-        artist: artist,
-        artUri: artUri != null ? Uri.parse(artUri) : null,
+        title: finalTitle,
+        artist: finalArtist,
+        artUri: finalArtUri != null ? Uri.parse(finalArtUri) : null,
       );
 
       final audioSource = AudioSource.uri(

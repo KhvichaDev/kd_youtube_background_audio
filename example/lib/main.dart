@@ -5,7 +5,7 @@ import 'package:kd_youtube_background_audio/kd_youtube_background_audio.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final audioHandler = await AudioService.init(
+  final audioHandler = await AudioService.init<KdYoutubeAudioHandler>(
     builder: () => KdYoutubeAudioHandler(),
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.example.audio',
@@ -31,8 +31,6 @@ class MyApp extends StatelessWidget {
             onPressed: () async {
               await audioHandler.playFromYoutube(
                 videoId: 'dQw4w9WgXcQ',
-                title: 'Test Song',
-                artist: 'Test Artist',
                 useMuxed: true,
               );
             },

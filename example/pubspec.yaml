@@ -1,0 +1,16 @@
+name: example
+description: Example app for kd_youtube_background_audio
+publish_to: 'none'
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  kd_youtube_background_audio:
+    path: ../
+  audio_service: ^0.18.12
+
+flutter:
+  uses-material-design: true

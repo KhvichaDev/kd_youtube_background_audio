@@ -65,7 +65,7 @@ Initialize the service in your `main.dart` before calling `runApp`:
 import 'package:kd_youtube_background_audio/kd_youtube_background_audio.dart';
 
 void main() async {
-  final audioHandler = await AudioService.init(
+  final audioHandler = await AudioService.init<KdYoutubeAudioHandler>(
     builder: () => KdYoutubeAudioHandler(
       // Optional: Set a CORS proxy for Web stability
       corsProxyUrl: kIsWeb ? 'https://your-cors-proxy.com/' : null,
@@ -120,4 +120,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 👨‍💻 Maintainer
 
 Developed with ❤️ by **[KhvichaDev]**.
-
+

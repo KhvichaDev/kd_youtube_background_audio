@@ -1,3 +1,9 @@
+## 0.0.5
+
+* Fix: Resolved static analysis compilation error in `example` application.
+* Feature: `playFromYoutube` now automatically fetches title, artist, and thumbnail if omitted (Synchronized with README docs).
+* Fix: Updated pubspec.yaml description length to meet pub.dev scoring requirements.
+
 ## 0.0.4
 
 * Fix: Updated pubspec.yaml description length to meet pub.dev scoring requirements.
