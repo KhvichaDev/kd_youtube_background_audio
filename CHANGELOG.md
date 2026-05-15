@@ -1,3 +1,7 @@
+## 0.0.4
+
+* Fix: Updated pubspec.yaml description length to meet pub.dev scoring requirements.
+
 ## 0.0.3
 
 * Feature: Added `getMetadata` method in `KdYoutubeExtractor` to fetch video title, author, duration, and thumbnail seamlessly.
