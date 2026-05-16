@@ -4,15 +4,29 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Platform](https://img.shields.io/badge/platform-android%20%7C%20ios%20%7C%20web-success?style=for-the-badge)](https://flutter.dev)
 
-A robust, production-ready Flutter package designed to reliably extract and play YouTube audio in the background. Built on top of `just_audio` and `youtube_explode_dart`, it specifically addresses the challenges of YouTube stream extraction and background playback persistence.
+A robust, production-ready Flutter package that acts as an elegant wrapper, seamlessly bridging `just_audio` and `youtube_explode_dart`. It eliminates boilerplate code by automating the communication between YouTube stream metadata and Flutter's background audio services.
 
 ## 🚀 Key Features
 
-*   🎧 **Seamless Background Playback**: Full integration with `audio_service` for lock-screen controls and notification center integration.
-*   🛡️ **Enhanced Stream Stability**: Automatically utilizes `muxed` streams to bypass YouTube's aggressive blocking of audio-only streams.
-*   🌐 **Universal Web Support**: Includes built-in CORS proxy configuration to ensure reliability on Flutter Web.
-*   🔄 **Resilient Playback**: Intelligent handling of stream drops with automatic recovery and position preservation.
-*   📱 **Resource Efficiency**: Optimized for low memory footprint during background execution.
+* 🎧 **Seamless Integration**: Fully coordinates `audio_service` with stream data for native lock-screen controls and notification center integration.
+* 🛠️ **Stream Optimization**: Conveniently handles `muxed` stream configurations to ensure consistent audio playback stability.
+* 🌐 **Universal Web Support**: Includes built-in CORS proxy configuration for enhanced reliability on Flutter Web.
+* 🔄 **Resilient Playback**: Intelligent management of stream state transitions with automatic recovery and position preservation.
+* 📱 **Resource Efficiency**: Optimized for a low memory footprint during background execution.
+
+## 🏗️ Architecture / How It Works
+
+This package implements a clean separation of concerns to provide a stable background audio experience:
+
+1. **Resolution**: `youtube_explode_dart` is utilized purely as a data layer to resolve media URLs and metadata from standard Video IDs.
+2. **Playback Engine**: `just_audio` handles the actual media decoding and audio rendering.
+3. **OS Integration**: `audio_service` manages the native OS background execution, lock-screen controls, and notification center UI.
+4. **The Bridge (This Package)**: Synchronizes state between the data layer and the playback engine, ensuring metadata is correctly displayed on the lock screen and playback persists when the app moves to the background.
+
+## ⚠️ Technical Considerations
+
+* **Rate Limiting**: Since the underlying data resolution relies on public network requests, executing a very high volume of requests from a single IP address in a short time may result in temporary rate-limiting (HTTP 403) by the provider.
+* **Flutter Web**: Browsers enforce strict cross-origin policies. To use this package on Flutter Web, you must provide a CORS proxy URL during initialization.
 
 ## 📦 Installation
 
@@ -81,24 +95,25 @@ void main() async {
 }
 ```
 
-### 2. Play from YouTube
-Extract and play audio directly using a YouTube Video ID. Title and artist are now optional and will be auto-fetched if not provided!
+### 2. Play Audio
+Stream audio by simply providing a YouTube Video ID. Title and artist are optional and will be automatically resolved via `youtube_explode_dart` if not provided!
 
 ```dart
-// Basic usage (Auto-fetches title, artist, and thumbnail)
+// Basic usage (Auto-resolves title, artist, and thumbnail)
 await audioHandler.playFromYoutube(videoId: 'dQw4w9WgXcQ');
 
-// Custom metadata usage
+// Custom metadata and Advanced Options
 await audioHandler.playFromYoutube(
   videoId: 'dQw4w9WgXcQ',
   title: 'Custom Title',
   artist: 'Custom Artist',
   useMuxed: true, 
+  cookies: 'your_youtube_session_cookies_here', // Optional: Play age-restricted or private videos
 );
 ```
 
-### 3. Extract Metadata
-You can also fetch video metadata directly without playing it:
+### 3. Fetch Metadata
+You can also retrieve video metadata independently using the underlying library's capabilities:
 
 ```dart
 final metadata = await KdYoutubeExtractor.getMetadata('dQw4w9WgXcQ');
@@ -108,6 +123,14 @@ print('Author: ${metadata.author}');
 print('Duration: ${metadata.duration}');
 print('Thumbnail: ${metadata.thumbnailUrl}');
 ```
+
+## ⚖️ Disclaimer
+
+This package is an independent, unofficial wrapper that simply bridges the gap between the `just_audio` and `youtube_explode_dart` libraries. It does not host, scrape, or distribute any content on its own. 
+
+* This package is not affiliated with, endorsed by, or sponsored by YouTube or Google LLC.
+* Any reliance on this package is at your own risk. Developers using this package are solely responsible for ensuring their applications comply with YouTube's Terms of Service and any applicable laws.
+* All trademarks, logos, and brand names are the property of their respective owners.
 
 ## 🤝 Contributing
 

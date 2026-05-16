@@ -1,3 +1,10 @@
+## 0.0.8
+
+* Docs: Completely overhauled `README.md` to emphasize the package's architecture as a wrapper.
+* Docs: Clarified technical considerations and added a legal disclaimer.
+* Docs: Highlighted the `cookies` parameter for authenticated playback.
+* Chore: Updated `pubspec.yaml` description to reflect the new professional messaging.
+
 ## 0.0.7
 
 * Fix: Refactored state management to bypass `rxdart` BehaviorSubject getter issues during pub.dev downgrade analysis.
